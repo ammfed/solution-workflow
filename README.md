@@ -39,7 +39,7 @@ The skill only tells you which step is next and hands you the prompt.
 ## Install
 
 ```bash
-npx skills@latest add <owner>/<repo>
+npx skills@latest add ammfed/solution-workflow
 ```
 
 Or copy `skills/solution-workflow/` into your agent's skills folder, which is `.claude/skills/` for Claude Code and `.agents/skills/` for most other agents.
