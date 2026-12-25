@@ -3,15 +3,15 @@ name: solution-workflow
 description: Guides a person and their team from an idea, through a first prototype, to a solution that people use, and then through each later change. It shows where the project stands, hands over the next step as a short prompt that is ready to send, and records the person's feedback on each stage so that the workflow itself can improve. Use when the person asks for the solution workflow by name, asks where to start or what to do next, or when a stage has just finished.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.3.0"
 compatibility: Works in any coding agent that supports Agent Skills. Needs git and Matt Pocock's skills. The Test stage can use pstack in Cursor and Claude Code. A GitHub tracker or project board needs gh.
 ---
 
 # Solution workflow
 
-One short prompt to a capable model gives a good prototype. A prototype does not give a team a way to keep building. This workflow adds that way, and as little else as possible.
+One short prompt to a capable model gives a good prototype. A prototype is not yet a solution that people can rely on, and it does not give a team a way to keep building. This workflow adds both, and as little else as possible.
 
-The workflow has two parts. The first part runs once: Prepare, Discover, Prototype, Refine, Test, Ship. The second part is Improve, and it repeats for every later change.
+The workflow has two parts. The first part runs once: Prepare, Discover, Prototype, Build, Refine, Test, Ship. The second part is Improve, and it repeats for every later change.
 
 You are the guide, not the builder. Find the stage that the project is at. Tell the person, and give them the next step in a form that they can send as it is. The builder is the session that then does the step.
 
@@ -27,7 +27,7 @@ Many tools have their own way to split work into tasks, name branches, approve a
 
 ## Where the project stands
 
-`docs/status.md` holds one dated line for each finished stage, such as `- Test: done 2026-03-14`. The project is at the first stage that has no line. When the first six stages all have lines, the project is in Improve.
+`docs/status.md` holds one dated line for each finished stage, such as `- Test: done 2026-03-14`. The project is at the first stage that has no line. When the first seven stages all have lines, the project is in Improve.
 
 A stage's line travels with the stage's work: the builder adds it on the branch, and it reaches the main branch with the pull request. If a line is only on a branch that is not merged, tell the person that the stage's work is not on the main branch yet, because other people cannot see it. When you add a line yourself, add it on the branch you are on.
 
@@ -46,7 +46,7 @@ An entry is about the workflow, not about the solution. Feedback about the solut
 Check only what the next step needs. If something is missing, getting it is the next step: say what is missing and give the command.
 
 - **A git repository.** Check with `git rev-parse --is-inside-work-tree`.
-- **Matt Pocock's skills**, for Prepare, Discover, Refine and Improve. They are installed if you can see a skill named `wayfinder`. If not: `npx skills@latest add mattpocock/skills`, or the install line for this tool at https://github.com/mattpocock/skills.
+- **Matt Pocock's skills**, for Prepare, Discover, Build, Refine and Improve. They are installed if you can see a skill named `wayfinder`. If not: `npx skills@latest add mattpocock/skills`, or the install line for this tool at https://github.com/mattpocock/skills.
 - **`gh`, signed in**, when the project's issues or board are on GitHub. Check with `gh auth status`. A project board also needs the `project` scope: `gh auth refresh -s project`.
 
 ## The working agreement
@@ -76,6 +76,9 @@ browser]. Each release is a version tag on the main branch.
 The documents in docs/ are for the people around this project. Keep them
 clear and short. A change that makes a document wrong also corrects it. Record
 each significant decision and its reason in docs/decisions.md.
+
+Before you choose or upgrade a technology, look up its current version and
+current guidance, because what a model remembers can be out of date.
 
 Ask a person before you do one of these: release anything to the people it is
 for, spend money, use real credentials or real people's personal data, publish
@@ -165,7 +168,53 @@ The paragraph describes the experience. Features, screens and technology stay ou
 
 The stage is done when the person has chosen a prototype and it is on the main branch.
 
-## 4. Refine
+## 4. Build
+
+Build turns the prototype into the solution. A prototype covers much but can be thin in places: some parts run on sample data, some parts only look finished, and some parts are missing. Build finds these gaps and closes them, one issue at a time. It has three steps: the technical research, the gap list, and the issues.
+
+If `docs/architecture.md` does not exist, hand over the research prompt first. It asks questions and leaves every answer to the builder. Ask the person if there is a source whose way of designing or explaining systems they like, and put it in the bracket. Such a source is an inspiration and not a rule, so that the builder can still choose better.
+
+```
+Before we build further, research how this solution should be built for real
+use. I want your answer to three questions, each with your reasons and your
+sources: which stack, which architecture, and which system design. Take into
+account what [who] need, how many people will use it, the data it holds, the
+rules in [where], and what the prototype already chose. Keep what the
+prototype got right, and say what should change and why.
+
+Look up the current versions of everything you recommend, and current
+guidance. [I like how ... designs and explains systems[, and their reference
+is in ...]. Use it as inspiration, not as a rule.]
+
+The choices are yours. Write them in docs/architecture.md, clear and short,
+with a diagram where a diagram explains more than text. I will be away, so
+make decisions on your own.
+```
+
+Then hand over the gap prompt. The person has to be present, because the person decides what the first release needs.
+
+```
+Compare this prototype with what [who] need and with docs/architecture.md.
+[The map at ... holds what was settled.] List what is real, what is faked or runs on sample data, and what is
+missing before they can rely on it. Show me the list, and I will say which
+gaps belong in the first release. Then create one issue for each gap, mark the
+issues for the first release, and say which issues have to come before others.
+Each issue delivers something that I can check.
+```
+
+Then the issues are built. Each issue follows the working agreement: one issue, one branch, one pull request. Several people can each build a different issue at the same time. While issues for the first release are open, tell the person how many are open and which are free to take. Hand over this prompt for each issue, in its own session:
+
+```
+Make issue [number]: [title], in the same spirit as the rest of the solution.
+I will be away, so make decisions on your own. Open a pull request when it
+works, and tell me how to try the change.
+```
+
+If a gap is too large for one pull request, hand over `/to-spec` and `/to-tickets` in one session to split it into smaller issues.
+
+Build is done when no issue for the first release is open. Then add `- Build: done` and the date. The other issues stay open for Improve.
+
+## 5. Refine
 
 Refine is design work, so the person should use the model they trust most for design. Hand over this prompt:
 
@@ -177,7 +226,7 @@ docs/status.md.
 
 For software, also offer `/improve-codebase-architecture`. It shows where the structure of the code can improve and asks the person to choose, so the person has to be present.
 
-## 5. Test
+## 6. Test
 
 Test proves that the solution does what its people need, and leaves checks that every later change runs. Use a new session, so that the tester has not seen the building.
 
@@ -204,7 +253,7 @@ checks, and make it run on every pull request. In docs/status.md, say what you
 could not check, and add "- Test: done" and the date.
 ```
 
-## 6. Ship
+## 7. Ship
 
 Ship gets the solution ready for its people. The builder prepares, and the person approves each release action.
 
@@ -218,19 +267,13 @@ actions that need my approval. Say for each action whether it can be undone.
 
 When the checklist exists, show the person the actions that wait for approval and which of them cannot be undone. The release happens after the person approves those actions by name, in the way the tool takes approvals. Then add `- Ship: released` and the date.
 
-## 7. Improve
+## 8. Improve
 
-Improve repeats for every later change. Each change follows the working agreement: one issue, one branch, one pull request. Several people can each build a different issue at the same time.
+Improve repeats for every later change, after the first release. It works like Build: each change is one issue, one branch and one pull request, and several people can each build a different issue at the same time. It starts with the issues that Build left open.
 
 First the change becomes one or more issues. Most changes fit in one pull request, and such a change becomes one issue directly: write the issue with the person in a few lines, and create it if they agree. Use the planning skills only when a change is too large for one pull request, or when the person cannot yet say what they want. In that case hand over `/wayfinder [the change]`, and then `/to-spec` and `/to-tickets` in that same session. These split the change into issues that each deliver something a person can check.
 
-Then hand over this prompt for each issue, in its own session:
-
-```
-Make issue [number]: [title], in the same spirit as the rest of the solution.
-I will be away, so make decisions on your own. Open a pull request when it
-works, and tell me how to try the change.
-```
+Then hand over the issue prompt from Build for each issue, in its own session.
 
 Run Refine again after changes that people can see. Run Ship again before each release. The checks from Test already run on every pull request.
 
@@ -244,7 +287,7 @@ Make the smallest change that answers the entry. Reword or remove text before yo
 
 Show the person each proposed change next to the entry that caused it, and apply only the changes that they approve. Then do three things:
 
-- Raise `metadata.version` at the top of this file. Raise the first number when the stages, `docs/status.md` or the working agreement change shape. Raise the second number when a prompt or a step changes. Raise the third number for wording only.
+- Raise `metadata.version` at the top of this file, and write the same number in the version line of `README.md`. Raise the first number when the stages, `docs/status.md` or the working agreement change shape. While the version is below 1.0.0, raise the second number for such a change instead. Raise the second number when a prompt or a step changes. Raise the third number for wording only.
 - Add an entry to `CHANGELOG.md` that says what changed, which feedback caused it, and what a project that already uses the workflow has to do.
 - In `docs/workflow-feedback.md`, mark each entry that you used with the new version.
 

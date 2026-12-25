@@ -2,6 +2,26 @@
 
 Each entry says what changed and what a project that already uses the workflow has to do.
 
+## 0.3.0
+
+- Build now starts with technical research. A builder answers three questions with reasons and sources: which stack, which architecture and which system design. It writes the answers in `docs/architecture.md`. The person can name a source that they like as an inspiration.
+- The gap list now compares the prototype with `docs/architecture.md` as well.
+- The working agreement has one new sentence: look up the current version and current guidance before you choose or upgrade a technology.
+
+Cause: the prototype's stack and design were chosen in one go, and nothing checked them before the solution was built on them.
+
+Projects that already use the workflow: add the new sentence to "How we work" in the project's instruction file. A project that is in Build or later can run the research prompt once to get `docs/architecture.md`.
+
+## 0.2.0
+
+- New stage, Build, between Prototype and Refine. A builder lists what the prototype fakes or lacks, the person chooses the gaps for the first release, and each gap is built as one issue, one branch and one pull request.
+- Improve now reuses the issue prompt from Build and starts with the issues that Build left open.
+- The stages after Prototype have new numbers: Refine is 5, Test is 6, Ship is 7, Improve is 8.
+
+Cause: the first release was only a hardened prototype, because no stage before Ship built what the prototype left out.
+
+Projects that already use the workflow: a project that has not started Refine needs no change, and the guide takes it to Build. A project that is past Build's place adds `- Build: done` and the date to `docs/status.md`, or runs the Build stage first.
+
 ## 0.1.0
 
 First version.

@@ -1,6 +1,8 @@
 # Solution Workflow
 
-One short prompt to a capable model gives a good prototype. A prototype does not give a team a way to keep building. This workflow adds that way, and as little else as possible.
+**Version 0.3.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+
+One short prompt to a capable model gives a good prototype. A prototype is not yet a solution that people can rely on, and it does not give a team a way to keep building. This workflow adds both, and as little else as possible.
 
 It is one skill for AI coding agents such as Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot. You ask it where the project stands. It tells you the stage and gives you the next step as a short prompt that you can send as it is.
 
@@ -20,10 +22,11 @@ The skill only tells you which step is next and hands you the prompt.
 | 1. Prepare | Sets up the tracker, the board, the working agreement and the repository | Once |
 | 2. Discover | Finds what is really wrong and what is worth making. Skip it if you already know | Once |
 | 3. Prototype | One prompt in your own words, in a new session, with no skill | Once |
-| 4. Refine | Makes the visuals better, and the structure of the code | After visible changes |
-| 5. Test | Proves that the solution works end to end, and leaves checks that run on every pull request | Once, then automatic |
-| 6. Ship | Hardens the solution for release and stops for your approval | Before each release |
-| 7. Improve | One issue, one branch, one pull request for each later change | Every change |
+| 4. Build | Researches the stack, the architecture and the system design, lists what the prototype fakes or lacks, and closes each gap as one issue, one branch and one pull request | Once |
+| 5. Refine | Makes the visuals better, and the structure of the code | After visible changes |
+| 6. Test | Proves that the solution works end to end, and leaves checks that run on every pull request | Once, then automatic |
+| 7. Ship | Hardens the solution for release and stops for your approval | Before each release |
+| 8. Improve | One issue, one branch, one pull request for each later change | Every change |
 
 ## What you need
 
@@ -36,7 +39,7 @@ The skill only tells you which step is next and hands you the prompt.
 ## Install
 
 ```bash
-npx skills@latest add ammfed/solution-workflow
+npx skills@latest add <owner>/<repo>
 ```
 
 Or copy `skills/solution-workflow/` into your agent's skills folder, which is `.claude/skills/` for Claude Code and `.agents/skills/` for most other agents.
@@ -58,6 +61,7 @@ Turn on three built-in workflows of your GitHub project board: "Auto-add to proj
 - A section "How we work" in `AGENTS.md` or `CLAUDE.md`.
 - `docs/status.md`, with one dated line for each finished stage.
 - `docs/decisions.md`, with each significant decision and its reason.
+- `docs/architecture.md`, with the stack, the architecture and the system design, and the reasons and sources for each.
 - `docs/release-checklist.md`, with the release actions that need your approval.
 - `docs/workflow-feedback.md`, with your feedback on each stage of the workflow.
 - The documents that the builder writes for the people around the project.
@@ -82,13 +86,13 @@ Do step 4 in the skill's own repository. From a project that only holds an insta
 
 ## Versions
 
-The skill's version is in the `metadata.version` field at the top of `SKILL.md`, and each release has a git tag with the same number. [CHANGELOG.md](CHANGELOG.md) lists what changed.
+The skill's version is in the `metadata.version` field at the top of `SKILL.md` and in the first line of this page. Each release has a git tag with the same number, as in `v0.3.0`. [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 The number has three parts, and each part tells you what an update means for a project that already uses the workflow:
 
 | Part | Changes when | What you do |
 |---|---|---|
-| First (1.0.0) | The stages, `docs/status.md` or the working agreement change shape | Read the changelog. It says how to update your project |
+| First (1.0.0) | The stages, `docs/status.md` or the working agreement change shape. Below 1.0.0, the second part changes instead | Read the changelog. It says how to update your project |
 | Second (0.1.0) | A stage's prompt changes, or a stage gains a step | Nothing. The next step you ask for uses the new prompt |
 | Third (0.0.1) | Wording only | Nothing |
 
