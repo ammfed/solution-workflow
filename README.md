@@ -1,6 +1,6 @@
 # Solution Workflow
 
-**Version 0.3.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+**Version 0.4.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 One short prompt to a capable model gives a good prototype. A prototype is not yet a solution that people can rely on, and it does not give a team a way to keep building. This workflow adds both, and as little else as possible.
 
@@ -21,7 +21,7 @@ The skill only tells you which step is next and hands you the prompt.
 |---|---|---|
 | 1. Prepare | Sets up the tracker, the board, the working agreement and the repository | Once |
 | 2. Discover | Finds what is really wrong and what is worth making. Skip it if you already know | Once |
-| 3. Prototype | One prompt in your own words, in a new session, with no skill | Once |
+| 3. Prototype | One prompt in your own words, in a clean session that loads nothing else | Once |
 | 4. Build | Researches the stack, the architecture and the system design, lists what the prototype fakes or lacks, and closes each gap as one issue, one branch and one pull request | Once |
 | 5. Refine | Makes the visuals better, and the structure of the code | After visible changes |
 | 6. Test | Proves that the solution works end to end, and leaves checks that run on every pull request | Once, then automatic |
@@ -80,9 +80,9 @@ Do step 4 in the skill's own repository. From a project that only holds an insta
 ## How it behaves
 
 - **The prompts are short.** Each prompt says what you want and where the limits are. The builder chooses the method.
-- **It follows the tool it runs in.** Some tools split work into tasks, name branches, approve actions, review and merge in their own way. Where your tool does, the tool decides.
+- **It follows the tool it runs in.** Some tools split work into tasks, name branches, approve actions, review and merge in their own way. Where your tool does, the tool decides. Prototype is the one exception: it runs in a clean session outside the tool.
 - **It names the actions that need you.** The builder asks before it releases to the people the solution is for, spends money, uses real credentials or real people's personal data, publishes outside the project, or deletes what it did not create. A prompt is a request and not a guarantee, so keep your tool's own confirmation step for these actions.
-- **It names no model.** Choose the model in your tool. The author uses a model that is strong at planning and engineering for most stages, and a model that is strong at design for Prototype and Refine.
+- **It names no model.** Choose the model in your tool. The author uses a model that is strong at planning and engineering for most stages, and a model that is strong at design for Prototype and Refine. For Prototype, the guide asks you for the model and the effort.
 
 ## Versions
 

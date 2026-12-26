@@ -3,7 +3,7 @@ name: solution-workflow
 description: Guides a person and their team from an idea, through a first prototype, to a solution that people use, and then through each later change. It shows where the project stands, hands over the next step as a short prompt that is ready to send, and records the person's feedback on each stage so that the workflow itself can improve. Use when the person asks for the solution workflow by name, asks where to start or what to do next, or when a stage has just finished.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 compatibility: Works in any coding agent that supports Agent Skills. Needs git and Matt Pocock's skills. The Test stage can use pstack in Cursor and Claude Code. A GitHub tracker or project board needs gh.
 ---
 
@@ -23,7 +23,7 @@ The prompts below are short on purpose. Each prompt says what the person wants a
 
 A step written as `/name` starts another skill. Write it the way the tool you run in starts a skill by name. If the person wants you to do a step in this session, ask them to name the step, as in "yes, start Refine here".
 
-Many tools have their own way to split work into tasks, name branches, approve actions, review, and merge. Where the tool you run in does one of these, the tool decides, and you leave the matching part out.
+Many tools have their own way to split work into tasks, name branches, approve actions, review, and merge. Where the tool you run in does one of these, the tool decides, and you leave the matching part out. Prototype is the one exception. It runs in a clean session outside such a tool, as its section says.
 
 ## Where the project stands
 
@@ -132,7 +132,7 @@ Discover is done when the map that `wayfinder` keeps has no open decisions. Then
 
 ## 3. Prototype
 
-The prototype is one prompt in the person's own words, sent in a new session with no skill named in it. Offer the shape below, and let the person change any of it. The person can send the same prompt to more than one model on different branches and keep the best result.
+The prototype is one prompt in the person's own words. It is the only message of a clean session, sent word for word. A clean session loads nothing else: no instruction file, no skill, no plugin, no connector, no hook, and no rule from a tool that hands out work. The builder can still read the project's files on its own. Offer the shape below, and let the person change any of it. Ask the person which model and which effort to use, because the same prompt gives a different look on each model. The person can send the same prompt to more than one model and keep the best result. Each run needs its own copy of the repository, because two builders in one folder overwrite each other's files. Runs on one account share its usage limit.
 
 ```
 [Name this branch ...]
@@ -165,6 +165,53 @@ The paragraph in brackets carries the person's taste. The builder cannot find it
 - What should it never look or feel like?
 
 The paragraph describes the experience. Features, screens and technology stay out of it, because the builder designs those better when they are left open.
+
+Do not send the prompt as a task of a tool that hands out work to agents. Such a tool adds its own rules and its own shape for the result. If you run in such a tool, use it only to start the clean session and to watch it, and change nothing that the builder made.
+
+Start the session in the project folder, on the branch. In Claude Code:
+
+```
+claude -p --model [model] --effort [effort] --safe-mode --setting-sources "" --strict-mcp-config --disable-slash-commands --permission-mode bypassPermissions --settings [path to limits.json] --add-dir [resources] < prompt.txt
+```
+
+Check the flags against the tool's current help first. In another tool, use its way to start a session with every customization off. This session runs commands without asking, so the folder must hold only this project and no real credentials.
+
+A long session can stop at a usage limit. Resume the same session with the one word "Continue". Do not start again.
+
+A clean session can still read any file on the computer, and what it reads shapes its work. Before you start it, limit what it can read to the project, the resources that the prompt names, and the tools it builds with. Use the tool's own read limits, a container, or a cloud session. Then ask a short session to print a file outside these places, and start the real run only when that fails.
+
+In Claude Code, the `--settings` file in the command sets these limits. Keep it outside the project. These settings were tested on Linux with Claude Code 2.1.354, where the sandbox needs `bubblewrap` and `socat`:
+
+```json
+{
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "network": { "allowAllUnixSockets": true },
+    "filesystem": {
+      "allowRead": ["[tool folders]"],
+      "allowWrite": ["[tool caches]"]
+    }
+  },
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": true,
+    "deny": [
+      "Read(~/.claude/CLAUDE.md)",
+      "Read(~/.claude/rules/**)",
+      "Read(~/.claude/skills/**)",
+      "Read(~/.claude/agents/**)",
+      "Read(~/.claude/commands/**)",
+      "Read(~/.claude/plugins/**)"
+    ]
+  },
+  "env": { "GIT_CONFIG_GLOBAL": "[full path of the git settings file]" }
+}
+```
+
+- `allowRead` lists what the build tools and git need under the home folder, such as the Node folder, the git hooks folder and `~/.config/gh`. `allowWrite` lists their caches, such as `~/.npm` and the browser cache. List the caches in `allowRead` too.
+- Keep `env` only if `~/.gitconfig` is a link. Give it the path that the link points to, and list that path in `allowRead`. Without this, git in the session has no name and runs no hooks.
+- Without `allowAllUnixSockets`, no shell command starts on Ubuntu. With it, a command can reach local services, such as Docker.
 
 The stage is done when the person has chosen a prototype and it is on the main branch.
 
