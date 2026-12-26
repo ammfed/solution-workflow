@@ -2,6 +2,16 @@
 
 Each entry says what changed and what a project that already uses the workflow has to do.
 
+## 0.4.0
+
+- The Prototype prompt is now the only message of a clean session, which loads nothing else. The stage says how to start that session and how to resume it after a usage limit.
+- The guide asks for the model and the effort, and gives each parallel run its own copy of the repository.
+- The stage says to limit what the clean session can read, and to test the limit before the real run. It gives tested settings for Claude Code.
+
+Cause: the same prompt gave a generic look as a task inside a tool that adds its own rules, and a better look in a clean session.
+
+Projects that already use the workflow: change nothing.
+
 ## 0.3.0
 
 - Build now starts with technical research. A builder answers three questions with reasons and sources: which stack, which architecture and which system design. It writes the answers in `docs/architecture.md`. The person can name a source that they like as an inspiration.
