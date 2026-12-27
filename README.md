@@ -1,6 +1,6 @@
 # Solution Workflow
 
-**Version 0.4.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+**Version 0.6.0.** [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 One short prompt to a capable model gives a good prototype. A prototype is not yet a solution that people can rely on, and it does not give a team a way to keep building. This workflow adds both, and as little else as possible.
 

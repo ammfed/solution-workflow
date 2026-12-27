@@ -3,7 +3,7 @@ name: solution-workflow
 description: Guides a person and their team from an idea, through a first prototype, to a solution that people use, and then through each later change. It shows where the project stands, hands over the next step as a short prompt that is ready to send, and records the person's feedback on each stage so that the workflow itself can improve. Use when the person asks for the solution workflow by name, asks where to start or what to do next, or when a stage has just finished.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.6.0"
 compatibility: Works in any coding agent that supports Agent Skills. Needs git and Matt Pocock's skills. The Test stage can use pstack in Cursor and Claude Code. A GitHub tracker or project board needs gh.
 ---
 
@@ -178,7 +178,7 @@ Check the flags against the tool's current help first. In another tool, use its 
 
 A long session can stop at a usage limit. Resume the same session with the one word "Continue". Do not start again.
 
-A clean session can still read any file on the computer, and what it reads shapes its work. Before you start it, limit what it can read to the project, the resources that the prompt names, and the tools it builds with. Use the tool's own read limits, a container, or a cloud session. Then ask a short session to print a file outside these places, and start the real run only when that fails.
+A clean session can still read any file on the computer, and what it reads shapes its work. Before you start it, limit what it can read to the project, the resources that the prompt names, and the tools it builds with. Use the tool's own read limits, a container, or a cloud session. A session on the person's computer must also be unable to push, because a push sends work out before the person has seen it. Then ask a short session, with the same settings, to print a file outside these places, to run `git push --dry-run`, and to run `git status --short`. Start the real run only when the first two fail and the third shows no file that the project does not have.
 
 In Claude Code, the `--settings` file in the command sets these limits. Keep it outside the project. These settings were tested on Linux with Claude Code 2.1.354, where the sandbox needs `bubblewrap` and `socat`:
 
@@ -190,8 +190,16 @@ In Claude Code, the `--settings` file in the command sets these limits. Keep it 
     "allowUnsandboxedCommands": false,
     "network": { "allowAllUnixSockets": true },
     "filesystem": {
-      "allowRead": ["[tool folders]"],
-      "allowWrite": ["[tool caches]"]
+      "allowRead": ["[tool folders]", "[full path of the git ignore file]"],
+      "allowWrite": ["[tool caches]"],
+      "denyRead": ["/run/user/[your user ID]"]
+    },
+    "credentials": {
+      "envVars": [
+        { "name": "GH_TOKEN", "mode": "deny" },
+        { "name": "GITHUB_TOKEN", "mode": "deny" },
+        { "name": "SSH_AUTH_SOCK", "mode": "deny" }
+      ]
     }
   },
   "permissions": {
@@ -205,13 +213,25 @@ In Claude Code, the `--settings` file in the command sets these limits. Keep it 
       "Read(~/.claude/plugins/**)"
     ]
   },
-  "env": { "GIT_CONFIG_GLOBAL": "[full path of the git settings file]" }
+  "env": {
+    "GIT_CONFIG_GLOBAL": "[full path of the git settings file]",
+    "DBUS_SESSION_BUS_ADDRESS": "unix:path=/nonexistent",
+    "GIT_CONFIG_COUNT": "3",
+    "GIT_CONFIG_KEY_0": "credential.helper",
+    "GIT_CONFIG_VALUE_0": "",
+    "GIT_CONFIG_KEY_1": "url.https://push-is-off.invalid/.pushInsteadOf",
+    "GIT_CONFIG_VALUE_1": "https://github.com/",
+    "GIT_CONFIG_KEY_2": "core.excludesFile",
+    "GIT_CONFIG_VALUE_2": "[full path of the git ignore file]"
+  }
 }
 ```
 
-- `allowRead` lists what the build tools and git need under the home folder, such as the Node folder, the git hooks folder and `~/.config/gh`. `allowWrite` lists their caches, such as `~/.npm` and the browser cache. List the caches in `allowRead` too.
-- Keep `env` only if `~/.gitconfig` is a link. Give it the path that the link points to, and list that path in `allowRead`. Without this, git in the session has no name and runs no hooks.
+- `allowRead` lists what the build tools and git need under the home folder, such as the Node folder and the git hooks folder. `allowWrite` lists their caches, such as `~/.npm` and the browser cache. List the caches in `allowRead` too. Do not list a folder that holds a sign-in, such as `~/.config/gh`.
+- Keep `GIT_CONFIG_GLOBAL` only if `~/.gitconfig` is a link. Give it the path that the link points to, and list that path in `allowRead`. Without this, git in the session has no name and runs no hooks.
 - Without `allowAllUnixSockets`, no shell command starts on Ubuntu. With it, a command can reach local services, such as Docker.
+- A command that reaches the desktop's key store can read the saved GitHub sign-in and push with it. `denyRead` and `DBUS_SESSION_BUS_ADDRESS` close the way to the key store. `credentials` and the other `env` lines keep tokens, the SSH agent and git's saved sign-ins from the session, and break pushes to `https://github.com/` addresses. For another host, change that address.
+- The sandbox shows empty stand-in files in the project folder, such as `.bashrc` and `.mcp.json`, and a builder can commit them. Write each name that the short session's `git status --short` shows into the git ignore file, one on each line with `/` in front, and run the short session again. Keep that file outside the project. It replaces your own global git ignore file, so copy the lines that you need from it.
 
 The stage is done when the person has chosen a prototype and it is on the main branch.
 
